@@ -26,10 +26,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
       - name: Refresh from the live registry
@@ -92,10 +92,15 @@ jobs:
         run: |
           node bin/agentgate.mjs check --root examples/action-verify --policy examples/action-verify/agentgate.policy.json --format html --out dist/report-sample.html || echo "expected: the sample is meant to fail the check"
           test -s dist/report-sample.html || echo "no sample report was written"
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+          # v5 stops uploading dotfiles by default, and this site publishes two of them: .nojekyll
+          # (without it Pages runs Jekyll, which drops paths it treats as special) and
+          # .well-known/security.txt (build-site.mjs copies it from site/). The action still
+          # excludes .git and .github.
+          include-hidden-files: true
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -104,4 +109,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
